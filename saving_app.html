@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>บันทึกออมเงิน</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: "Segoe UI", sans-serif; background: #f6ffe0; padding: 20px; }
+.container { max-width: 850px; margin: auto; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+h2 { text-align: center; padding: 10px; background: #c5f542; border-radius: 8px; }
+label { font-weight: bold; }
+input, textarea { width: 100%; padding: 10px; margin-top: 6px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #ccc; }
+button { padding: 10px 20px; background: #5cb85c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+button:hover { background: #4cae4c; }
+table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+table, th, td { border: 1px solid #888; }
+th { background: #e5e5e5; padding: 10px; }
+td { padding: 8px 10px; }
+.total-box { margin-top: 15px; font-size: 18px; font-weight: bold; text-align: right; }
+canvas { margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>บันทึกออมเงิน</h2>
+<label>วันที่</label>
+<input type="date" id="dateInput">
+<label>จำนวนเงินที่ออม (บาท)</label>
+<input type="number" id="amountInput" placeholder="เช่น 10">
+<label>หมายเหตุ</label>
+<textarea id="noteInput" rows="2" placeholder="ออมรายวัน หรืออื่น ๆ"></textarea>
+<button onclick="saveData()">บันทึกข้อมูล</button>
+<h3 style="margin-top:25px;">รายการออมเงิน</h3>
+<table id="savingTable">
+<tr><th>วันที่</th><th>จำนวนเงิน</th><th>หมายเหตุ</th></tr>
+</table>
+<div class="total-box">รวมทั้งหมด: <span id="totalAmount">0</span> บาท</div>
+<h3 style="margin-top:40px;">กราฟสรุปยอดออม</h3>
+<canvas id="savingChart" height="120"></canvas>
+</div>
+<script>
+let total = 0;
+let chart;
+let dateLabels = [];
+let savingValues = [];
+function saveData() {
+    const dateValue = document.getElementById("dateInput").value;
+    const amountValue = parseFloat(document.getElementById("amountInput").value);
+    const noteValue = document.getElementById("noteInput").value;
+    if (!dateValue || !amountValue) { alert("กรุณากรอกวันที่และจำนวนเงิน"); return; }
+    const table = document.getElementById("savingTable");
+    const row = table.insertRow(-1);
+    row.insertCell(0).innerHTML = dateValue;
+    row.insertCell(1).innerHTML = amountValue.toFixed(2);
+    row.insertCell(2).innerHTML = noteValue;
+    total += amountValue;
+    document.getElementById("totalAmount").innerText = total.toFixed(2);
+    dateLabels.push(dateValue);
+    savingValues.push(amountValue);
+    updateChart();
+    document.getElementById("dateInput").value = "";
+    document.getElementById("amountInput").value = "";
+    document.getElementById("noteInput").value = "";
+}
+function updateChart() {
+    const ctx = document.getElementById("savingChart").getContext("2d");
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: dateLabels,
+            datasets: [{ label: "ยอดออม (บาท)", data: savingValues, borderColor: "#28a745", backgroundColor: "rgba(40,167,69,0.2)", borderWidth: 2, tension: 0.3, pointRadius: 5 }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+}
+</script>
+</body>
+</html>
